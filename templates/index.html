@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Fake News Detection Web Application</h1>
+        <p>Enter a news article text below to check if it's real or fake.</p>
+        <textarea id="newsInput" placeholder="Paste your news text here..." rows="10" cols="50"></textarea>
+        <br><br>
+        <button onclick="predict()">Analyze News</button>
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function predict() {
+            const text = document.getElementById('newsInput').value;
+            if (!text.trim()) {
+                alert('Please enter some text.');
+                return;
+            }
+            
+            document.getElementById('result').innerHTML = 'Analyzing...';
+            
+            try {
+                const predictResponse = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: text})
+                });
+                const predictData = await predictResponse.json();
+                
+                const explainResponse = await fetch('/explain', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: text})
+                });
+                const explainData = await explainResponse.json();
+                
+                let resultHtml = `
+                    <h2>Prediction: ${predictData.prediction}</h2>
+                    <p>Confidence: ${(predictData.confidence * 100).toFixed(2)}%</p>
+                    <h3>Explanation (Important Words):</h3>
+                    <ul>
+                `;
+                
+                explainData.explanation.forEach(item => {
+                    resultHtml += `<li>${item[0]} (weight: ${item[1].toFixed(4)})</li>`;
+                });
+                
+                resultHtml += '</ul>';
+                
+                document.getElementById('result').innerHTML = resultHtml;
+            } catch (error) {
+                document.getElementById('result').innerHTML = 'Error occurred. Please try again.';
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

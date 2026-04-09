@@ -1,0 +1,12 @@
+Flask==2.3.3
+scikit-learn==1.3.0
+tensorflow==2.13.0
+transformers==4.30.0
+torch==2.0.1
+lime==0.2.0.1
+pandas==2.0.3
+numpy==1.24.3
+nltk==3.8.1
+joblib==1.3.2
+matplotlib==3.7.2
+accelerate==1.13.0
