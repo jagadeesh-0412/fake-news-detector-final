@@ -6,7 +6,7 @@ from explain import predictor, explainer, preprocess
 
 app = Flask(__name__)
 
-# Load BERT model as the best model
+
 bert_model = BertForSequenceClassification.from_pretrained('./bert_model')
 bert_tokenizer = BertTokenizer.from_pretrained('./bert_model')
 
@@ -20,7 +20,7 @@ def predict():
     text = data['text']
     text_proc = preprocess(text)
     
-    # Use BERT for prediction
+    
     inputs = bert_tokenizer(text_proc, return_tensors='pt', truncation=True, padding=True, max_length=512)
     outputs = bert_model(**inputs)
     probs = torch.nn.functional.softmax(outputs.logits, dim=1)
@@ -43,3 +43,4 @@ def explain_route():
 
 if __name__ == '__main__':
     app.run(debug=True)
+    
